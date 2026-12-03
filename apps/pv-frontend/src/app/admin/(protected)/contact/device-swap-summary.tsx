@@ -12,12 +12,7 @@ export function DeviceSwapSummary({ device }: { device: DeviceSwapDetails }) {
         {DEVICE_SWAP_TYPES.find(({ id }) => id === device.deviceType)?.label} · {device.model}
       </p>
       <details className="mt-2">
-        <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-semibold [&::-webkit-details-marker]:hidden">
-          <span aria-hidden="true" className="text-(--pv-muted)">
-            ▸
-          </span>
-          Device condition
-        </summary>
+        <summary className="min-h-11 cursor-pointer py-3 font-semibold">Device condition</summary>
         <dl className="divide-y divide-(--pv-line) border-y border-(--pv-line) text-sm">
           {DEVICE_SWAP_CHECKS.map(({ id, label }) => (
             <div key={id} className="flex justify-between gap-3 py-2">

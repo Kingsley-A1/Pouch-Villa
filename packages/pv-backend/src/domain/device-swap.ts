@@ -18,7 +18,7 @@ export const DEVICE_SWAP_CHECKS = [
   { id: "power_button", label: "Power button working" },
   { id: "wifi", label: "Wi-Fi working" },
   { id: "bluetooth", label: "Bluetooth working" },
-  { id: "sharing", label: "AirDrop/sharing working" },
+  { id: "sharing", label: "AirDrop / sharing working" },
   { id: "earpiece", label: "Earpiece working" },
   { id: "microphone", label: "Microphone working" },
   { id: "speakers", label: "Speakers working" },

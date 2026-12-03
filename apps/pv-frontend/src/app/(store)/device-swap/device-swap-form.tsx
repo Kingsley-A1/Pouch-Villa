@@ -101,7 +101,7 @@ export function DeviceSwapForm() {
                   <label key={id} className="relative min-w-0 cursor-pointer">
                     <input
                       type="radio"
-                      className="peer sr-only"
+                      className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
                       name="deviceType"
                       value={id}
                       required
@@ -166,7 +166,7 @@ export function DeviceSwapForm() {
                   {DEVICE_SWAP_ANSWERS.map((answer) => (
                     <label
                       key={answer.id}
-                      className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center"
+                      className="relative flex min-h-11 min-w-11 cursor-pointer items-center justify-center"
                     >
                       <input
                         type="radio"
@@ -174,7 +174,15 @@ export function DeviceSwapForm() {
                         value={answer.id}
                         aria-label={answer.label}
                         required
-                        className="size-5 cursor-pointer accent-(--pv-red)"
+                        className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="size-5 rounded-full border-[1.5px] border-(--pv-muted) peer-checked:border-(--pv-red) peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-(--pv-focus)"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute size-[0.625rem] rounded-full bg-(--pv-red) opacity-0 peer-checked:opacity-100 forced-colors:bg-[Highlight] forced-colors:[forced-color-adjust:none]"
                       />
                     </label>
                   ))}
