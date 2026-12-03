@@ -5,8 +5,10 @@
  * footer. They had begun to drift — the header carried four links, the drawer
  * carried those plus four more, and the footer listed a different subset again —
  * so a page added to one was reachable from one place and invisible from the
- * others. Pure data, no imports, so every surface reads the same list.
+ * others. Every surface reads the same list.
  */
+
+export const DEVICE_SWAP_PATH = "/device-swap";
 
 export type StoreLink = { label: string; href: string };
 
@@ -14,13 +16,14 @@ export type StoreLink = { label: string; href: string };
 export const SHOP_LINKS: readonly StoreLink[] = [
   { label: "Shop", href: "/shop" },
   { label: "Categories", href: "/categories" },
+  { label: "Device Swap", href: DEVICE_SWAP_PATH },
   { label: "Track order", href: "/track" },
   { label: "Contact", href: "/contact" },
 ];
 
 /**
  * The supporting pages. A quieter group everywhere they appear: they matter when
- * someone is deciding whether to buy, and they must not compete with the four
+ * someone is deciding whether to buy, and they must not compete with the shopping
  * links above for the same attention.
  */
 export const INFO_LINKS: readonly StoreLink[] = [

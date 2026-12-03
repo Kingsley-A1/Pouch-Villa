@@ -14,6 +14,7 @@
  * this app. It is re-exported here so the storefront's callers keep reading one
  * name, and so there is one set of rules about what counts as a valid origin.
  */
+import { DEVICE_SWAP_PATH } from "@/lib/store-nav";
 import { absoluteSiteUrl, siteOrigin } from "@pv/backend/domain/site-origin";
 
 export const siteUrl = siteOrigin();
@@ -36,6 +37,7 @@ export const staticRoutes = [
   // here and answered 404 (November 2026).
   { path: "/categories", changeFrequency: "weekly", priority: 0.7 },
   { path: "/about", changeFrequency: "monthly", priority: 0.5 },
+  { path: DEVICE_SWAP_PATH, changeFrequency: "monthly", priority: 0.5 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.5 },
   { path: "/returns", changeFrequency: "yearly", priority: 0.3 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.3 },

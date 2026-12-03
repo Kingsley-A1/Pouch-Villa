@@ -59,6 +59,7 @@ const databaseRoutes = [
   "/search",
   "/cart",
   "/contact",
+  "/device-swap",
   "/about",
   "/returns",
   "/privacy",
@@ -123,6 +124,7 @@ const apiRoutes = [
   // A checkout with no Idempotency-Key header must be refused, not quietly
   // accepted: that header is what stops a retried order being placed twice.
   { path: "/api/v1/checkout", method: "POST", expect: 422 },
+  { path: "/api/v1/device-swap-enquiries", method: "POST", expect: 422 },
 ];
 
 const routes = process.env.DATABASE_URL?.trim()

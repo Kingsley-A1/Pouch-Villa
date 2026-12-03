@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { z } from "zod";
 import { CONTACT_STATUSES, listContactRequests } from "@pv/backend/services/contact";
 import { formatPhoneLocal } from "@pv/backend/domain/phone";
 import { requirePermission } from "@/server/session";
+import { ShareDeviceSwap } from "@/components/share-device-swap";
 import { SavedViews } from "@/components/admin/saved-views";
+import { DeviceSwapSummary } from "./device-swap-summary";
 import { EnquiryActions } from "./enquiry-actions";
 
 export const metadata: Metadata = { title: "Contact requests" };
 export const dynamic = "force-dynamic";
 
-type Params = { searchParams: Promise<{ status?: string }> };
+type Params = { searchParams: Promise<{ status?: string; kind?: string; before?: string }> };
+
+const PAGE_SIZE = 50;
 
 const LABELS: Record<string, string> = {
   new: "New",
@@ -20,20 +25,57 @@ const LABELS: Record<string, string> = {
 export default async function ContactAdminPage({ searchParams }: Params) {
   await requirePermission("enquiry.manage");
 
-  const { status } = await searchParams;
+  const { status, kind, before } = await searchParams;
   const filter = CONTACT_STATUSES.find((candidate) => candidate === status) ?? "new";
-
-  const enquiries = await listContactRequests({ status: filter });
+  const swapsOnly = kind === "device-swap";
+  const cursor = z.uuid().safeParse(before);
+  const rows = await listContactRequests({
+    status: filter,
+    swapsOnly,
+    limit: PAGE_SIZE + 1,
+    ...(cursor.success ? { before: cursor.data } : {}),
+  });
+  const enquiries = rows.slice(0, PAGE_SIZE);
+  const older = rows.length > PAGE_SIZE ? enquiries.at(-1)?.id : undefined;
+  const currentQuery = queryString(filter, swapsOnly);
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Contact requests</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="text-2xl font-bold">Contact requests</h1>
+        <ShareDeviceSwap />
+      </div>
+
+      <nav
+        aria-label="Enquiry type"
+        className="mt-4 flex flex-wrap gap-2 border-b border-(--pv-line)"
+      >
+        {(
+          [
+            ["All enquiries", false],
+            ["Device swaps", true],
+          ] as const
+        ).map(([label, swaps]) => (
+          <Link
+            key={label}
+            href={`/admin/contact?${queryString(filter, swaps)}`}
+            aria-current={swapsOnly === swaps ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center border-b-2 px-2 text-sm font-semibold ${
+              swapsOnly === swaps
+                ? "border-(--pv-red) text-(--pv-red)"
+                : "border-transparent text-(--pv-muted)"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       <div className="mt-4 flex flex-wrap gap-2">
         {CONTACT_STATUSES.map((candidate) => (
           <Link
             key={candidate}
-            href={`/admin/contact?status=${candidate}`}
+            href={`/admin/contact?${queryString(candidate, swapsOnly)}`}
             aria-current={filter === candidate ? "page" : undefined}
             className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold ${
               filter === candidate
@@ -46,7 +88,7 @@ export default async function ContactAdminPage({ searchParams }: Params) {
         ))}
       </div>
 
-      <SavedViews screen="contact" currentQuery={`status=${filter}`} />
+      <SavedViews screen="contact" currentQuery={currentQuery} />
 
       {enquiries.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-dashed border-(--pv-line) bg-(--pv-surface) p-6 text-sm text-(--pv-muted)">
@@ -84,7 +126,27 @@ export default async function ContactAdminPage({ searchParams }: Params) {
                 <p className="mt-2 font-mono text-sm font-bold">{enquiry.orderReference}</p>
               ) : null}
               {enquiry.subject ? <p className="mt-2 font-semibold">{enquiry.subject}</p> : null}
-              <p className="mt-1 text-sm leading-6 whitespace-pre-line">{enquiry.message}</p>
+              {enquiry.deviceSwap ? <DeviceSwapSummary device={enquiry.deviceSwap} /> : null}
+              {enquiry.message ? (
+                <p className="mt-2 text-sm leading-6 break-words whitespace-pre-line">
+                  {enquiry.message}
+                </p>
+              ) : null}
+              {enquiry.deviceSwap && enquiry.phone ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a href={`tel:${enquiry.phone}`} className="button-ghost text-sm">
+                    Call
+                  </a>
+                  <a
+                    href={`https://wa.me/${enquiry.phone.replace(/\D/g, "")}`}
+                    className="button-ghost text-sm"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                </div>
+              ) : null}
 
               <EnquiryActions
                 id={enquiry.id}
@@ -95,8 +157,31 @@ export default async function ContactAdminPage({ searchParams }: Params) {
           ))}
         </ul>
       )}
+      {cursor.success || older ? (
+        <nav aria-label="Enquiry pages" className="mt-5 flex flex-wrap gap-2">
+          {cursor.success ? (
+            <Link href={`/admin/contact?${currentQuery}`} className="button-ghost text-sm">
+              Newest enquiries
+            </Link>
+          ) : null}
+          {older ? (
+            <Link
+              href={`/admin/contact?${currentQuery}&before=${older}`}
+              className="button-ghost text-sm"
+            >
+              Older enquiries
+            </Link>
+          ) : null}
+        </nav>
+      ) : null}
     </div>
   );
+}
+
+function queryString(status: string, swapsOnly: boolean): string {
+  const query = new URLSearchParams({ status });
+  if (swapsOnly) query.set("kind", "device-swap");
+  return query.toString();
 }
 
 function formatLagos(value: Date): string {

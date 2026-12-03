@@ -49,6 +49,10 @@ describe("mobile navigation drawer", () => {
     open();
 
     expect(screen.getByRole("link", { name: "Shop" })).toBeVisible();
+    expect(screen.getByRole("link", { name: "Device Swap" })).toHaveAttribute(
+      "href",
+      "/device-swap",
+    );
     expect(screen.getByRole("link", { name: "Returns & warranty" })).toBeVisible();
     // No name stored, so the card falls back to a neutral label rather than
     // rendering an empty greeting.

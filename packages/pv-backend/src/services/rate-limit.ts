@@ -25,6 +25,7 @@ export const RATE_LIMITS = {
   "customer.password_reset": { limit: 5, windowMinutes: 60 },
   "payment_proof.upload": { limit: 10, windowMinutes: 60 },
   "review.submit": { limit: 5, windowMinutes: 60 },
+  "device_swap.submit": { limit: 5, windowMinutes: 60 },
   "contact.submit": { limit: 5, windowMinutes: 60 },
   "order.track": { limit: 20, windowMinutes: 15 },
   "order.place": { limit: 10, windowMinutes: 60 },
@@ -91,20 +92,22 @@ export async function isRateLimited(bucket: RateLimitBucket, subject: string): P
 export async function assertWithinRateLimit(
   bucket: RateLimitBucket,
   subjects: readonly (string | null | undefined)[],
+  tx?: Queryable,
 ): Promise<void> {
   const present = subjects.filter((subject): subject is string => Boolean(subject));
   if (present.length === 0) return;
 
   const { limit, windowMinutes } = RATE_LIMITS[bucket];
-  const rows = await query<{ subject: string; total: string }>(
-    `SELECT subject, count(*)::STRING AS total
-       FROM rate_limit_hit
-      WHERE bucket = $1
-        AND subject = ANY($2)
-        AND occurred_at > now() - INTERVAL '${windowMinutes} minutes'
-      GROUP BY subject`,
-    [bucket, present],
-  );
+  const sql = `SELECT subject, count(*)::STRING AS total
+    FROM rate_limit_hit
+    WHERE bucket = $1 AND subject = ANY($2)
+      AND occurred_at > now() - INTERVAL '${windowMinutes} minutes'
+    GROUP BY subject`;
+  const parameters = [bucket, present];
+  type HitCount = { subject: string; total: string };
+  const rows = tx
+    ? (await tx.query<HitCount>(sql, parameters)).rows
+    : await query<HitCount>(sql, parameters);
 
   for (const row of rows) {
     if (Number(row.total) >= limit) throw new RateLimitedError(windowMinutes);

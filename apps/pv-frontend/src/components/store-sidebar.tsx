@@ -4,6 +4,7 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import { IntentLink as Link } from "@/components/intent-link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowsLeftRight,
   CaretDown,
   ChatCircleDots,
   Heart,
@@ -17,7 +18,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import type { BrandLink } from "@pv/backend/services/catalogue";
-import { INFO_LINKS, SHOP_LINKS, isCurrent } from "@/lib/store-nav";
+import { DEVICE_SWAP_PATH, INFO_LINKS, SHOP_LINKS, isCurrent } from "@/lib/store-nav";
 import { cn } from "@/lib/utils";
 
 /**
@@ -76,6 +77,7 @@ type Destination = { label: string; href: string; Glyph: Icon };
 const SHOP_ICONS: Record<string, Icon> = {
   "/shop": Storefront,
   "/categories": SquaresFour,
+  [DEVICE_SWAP_PATH]: ArrowsLeftRight,
   "/track": Truck,
   "/contact": ChatCircleDots,
 };
