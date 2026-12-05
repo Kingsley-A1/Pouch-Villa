@@ -1,22 +1,31 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
-import { ArrowsLeftRight, DeviceMobile, DeviceTablet, Laptop } from "@phosphor-icons/react";
+import {
+  ArrowsLeftRight,
+  DeviceMobile,
+  DeviceTablet,
+  DownloadSimple,
+  Laptop,
+  ThumbsUp,
+} from "@phosphor-icons/react";
 import {
   DEVICE_SWAP_ANSWERS,
   DEVICE_SWAP_CHECKS,
+  DEVICE_SWAP_PDF_FILENAME,
   DEVICE_SWAP_TYPES,
   deviceSwapEnquirySchema,
 } from "@pv/backend/domain/device-swap";
 import type { ApiResult } from "@/server/api";
 
 const icons = { smartphone: DeviceMobile, tablet: DeviceTablet, laptop: Laptop };
-const formatError = "We couldn’t send your enquiry. Please try again.";
+const sendError = "We couldn’t send your enquiry. Please try again.";
+const downloadError = "We couldn’t download your PDF. Please try again.";
 const checkColumns =
   "grid min-w-0 grid-cols-[minmax(0,1fr)_repeat(4,2.75rem)] items-center gap-x-2 sm:grid-cols-[minmax(0,1fr)_repeat(4,4rem)]";
 
 export function DeviceSwapForm() {
-  const [pending, setPending] = useState(false);
+  const [pending, setPending] = useState<"send" | "download" | null>(null);
   const [received, setReceived] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const attempt = useRef<{ body: string; key: string } | null>(null);
@@ -25,6 +34,11 @@ export function DeviceSwapForm() {
     event.preventDefault();
     if (pending || received) return;
 
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const action =
+      submitter instanceof HTMLButtonElement && submitter.value === "download"
+        ? "download"
+        : "send";
     const form = new FormData(event.currentTarget);
     const battery = form.get("batteryHealth");
     const parsed = deviceSwapEnquirySchema.safeParse({
@@ -43,8 +57,13 @@ export function DeviceSwapForm() {
 
     const body = JSON.stringify(parsed.data);
     setError(null);
-    setPending(true);
+    setPending(action);
     try {
+      if (action === "download") {
+        await downloadEnquiry(body);
+        return;
+      }
+
       if (attempt.current?.body !== body) {
         attempt.current = { body, key: crypto.randomUUID() };
       }
@@ -59,25 +78,29 @@ export function DeviceSwapForm() {
       const result: ApiResult<{ message: string }> = await response.json();
       if (response.ok && result.ok) setReceived(true);
       else if (!result.ok && result.error.code === "rate_limited") setError(result.error.message);
-      else setError(formatError);
+      else setError(sendError);
     } catch {
-      setError(formatError);
+      setError(action === "download" ? downloadError : sendError);
     } finally {
-      setPending(false);
+      setPending(null);
     }
   }
 
   if (received) {
     return (
       <div
-        className="card-surface p-5"
+        className="card-surface px-5 py-9 text-center sm:p-10"
         role="status"
         tabIndex={-1}
         ref={(confirmation) => confirmation?.focus()}
       >
-        <p className="font-bold">Enquiry received</p>
-        <p className="mt-1 text-sm text-(--pv-muted)">
-          Pouch Villa will follow up by phone or WhatsApp.
+        <span className="mx-auto grid size-16 place-items-center rounded-full bg-(--pv-wash) text-(--pv-red)">
+          <ThumbsUp size={34} weight="fill" aria-hidden="true" />
+        </span>
+        <h2 className="mt-4 text-xl font-bold">Enquiry received!</h2>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-(--pv-muted)">
+          You’re one step closer to your next device. We’ll reach out by phone or WhatsApp to talk
+          through your swap.
         </p>
       </div>
     );
@@ -87,10 +110,10 @@ export function DeviceSwapForm() {
     <form
       method="post"
       onSubmit={submit}
-      aria-busy={pending}
+      aria-busy={pending !== null}
       className="card-surface px-2 py-4 sm:p-6"
     >
-      <fieldset disabled={pending} className="grid min-w-0 gap-5">
+      <fieldset disabled={pending !== null} className="grid min-w-0 gap-5">
         <div className="grid min-w-0 gap-4 px-2 sm:px-0">
           <fieldset className="min-w-0">
             <legend className="label">Device type</legend>
@@ -214,12 +237,38 @@ export function DeviceSwapForm() {
               {error}
             </p>
           ) : null}
-          <button type="submit" className="button-primary w-full" disabled={pending}>
-            <ArrowsLeftRight size={18} aria-hidden="true" />
-            {pending ? "Submitting…" : "Submit enquiry"}
-          </button>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <button type="submit" value="send" className="button-primary w-full">
+              <ArrowsLeftRight size={18} aria-hidden="true" />
+              {pending === "send" ? "Sending…" : "Send enquiry"}
+            </button>
+            <button type="submit" value="download" className="button-secondary w-full">
+              <DownloadSimple size={18} aria-hidden="true" />
+              {pending === "download" ? "Preparing PDF…" : "Download PDF"}
+            </button>
+          </div>
         </div>
       </fieldset>
     </form>
   );
+}
+
+async function downloadEnquiry(body: string) {
+  const response = await fetch("/api/v1/device-swap-enquiries/pdf", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+  if (!response.ok || response.headers.get("Content-Type") !== "application/pdf") {
+    throw new Error("The enquiry PDF could not be downloaded.");
+  }
+
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = DEVICE_SWAP_PDF_FILENAME;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

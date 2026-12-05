@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { isPhone } from "./phone";
 
+export const DEVICE_SWAP_PDF_FILENAME = "pouch-villa-device-swap-enquiry.pdf";
+
 export const DEVICE_SWAP_TYPES = [
   { id: "smartphone", label: "Smartphone" },
   { id: "tablet", label: "Tablet" },

@@ -37,28 +37,16 @@ describe("device swap form", () => {
       .mockRejectedValueOnce(new Error("Connection lost"))
       .mockResolvedValueOnce(Response.json({ ok: true, data: { message: "Enquiry received." } }));
     vi.stubGlobal("fetch", fetchApi);
-    render(<DeviceSwapForm />);
-    fireEvent.click(screen.getByRole("radio", { name: "Laptop" }));
-    fireEvent.change(screen.getByLabelText("Customer name"), {
-      target: { value: "Test Customer" },
-    });
-    fireEvent.change(screen.getByLabelText("Phone/WhatsApp"), { target: { value: "08012345678" } });
-    fireEvent.change(screen.getByLabelText("Device model"), { target: { value: "Test laptop" } });
-    for (const check of DEVICE_SWAP_CHECKS) {
-      fireEvent.click(
-        within(screen.getByRole("group", { name: check.label })).getByRole("radio", {
-          name: "Not sure",
-        }),
-      );
-    }
+    fillEnquiry();
 
-    fireEvent.click(screen.getByRole("button", { name: "Submit enquiry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(RETRY_ERROR);
     expect(screen.getByLabelText("Device model")).toHaveValue("Test laptop");
     expect(screen.getByRole("radio", { name: "Laptop" })).toBeChecked();
 
-    fireEvent.click(screen.getByRole("button", { name: "Submit enquiry" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
     expect(await screen.findByRole("status")).toHaveTextContent("Enquiry received");
+    expect(screen.getByRole("status")).toHaveFocus();
     await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(2));
     const [first, second] = fetchApi.mock.calls;
     expect(first).toEqual(second);
@@ -69,4 +57,40 @@ describe("device swap form", () => {
       }),
     );
   });
+
+  it("downloads a PDF without sending or clearing the enquiry", async () => {
+    const fetchApi = vi
+      .fn()
+      .mockResolvedValue(new Response("%PDF-", { headers: { "Content-Type": "application/pdf" } }));
+    vi.stubGlobal("fetch", fetchApi);
+    const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    try {
+      fillEnquiry();
+      fireEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+      await waitFor(() => expect(download).toHaveBeenCalledOnce());
+      expect(fetchApi).toHaveBeenCalledExactlyOnceWith(
+        "/api/v1/device-swap-enquiries/pdf",
+        expect.objectContaining({ method: "POST", body: expect.stringContaining("Test laptop") }),
+      );
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Device model")).toHaveValue("Test laptop");
+    } finally {
+      download.mockRestore();
+    }
+  });
 });
+
+function fillEnquiry() {
+  render(<DeviceSwapForm />);
+  fireEvent.click(screen.getByRole("radio", { name: "Laptop" }));
+  fireEvent.change(screen.getByLabelText("Customer name"), { target: { value: "Test Customer" } });
+  fireEvent.change(screen.getByLabelText("Phone/WhatsApp"), { target: { value: "08012345678" } });
+  fireEvent.change(screen.getByLabelText("Device model"), { target: { value: "Test laptop" } });
+  for (const check of DEVICE_SWAP_CHECKS) {
+    fireEvent.click(
+      within(screen.getByRole("group", { name: check.label })).getByRole("radio", {
+        name: "Not sure",
+      }),
+    );
+  }
+}

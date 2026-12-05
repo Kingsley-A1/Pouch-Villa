@@ -148,6 +148,13 @@ export default async function ContactAdminPage({ searchParams }: Params) {
                   >
                     WhatsApp
                   </a>
+                  <a
+                    href={`/api/v1/admin/device-swap-enquiries/${enquiry.id}/pdf`}
+                    className="button-ghost text-sm"
+                    download
+                  >
+                    Download PDF
+                  </a>
                 </div>
               ) : null}
 
