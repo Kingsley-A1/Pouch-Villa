@@ -256,6 +256,44 @@ try {
     results.push(`${response.status} ${route}`);
   }
 
+  // Check the actual HTML head a share crawler receives, including Next's metadata merging.
+  const descriptions = new Set();
+  for (const route of productRoute === null ? routes : [...routes, productRoute]) {
+    const response = await fetch(`${origin}${route}`, {
+      headers: { "User-Agent": "WhatsApp" },
+      redirect: "manual",
+    });
+    const head = (await response.text()).split("</head>", 1)[0];
+    const images = [...head.matchAll(/<meta property="og:image" content="([^"]+)"\/>/g)];
+    const expectedImagePath = `/social/v1${route === "/" ? "/home" : route}`;
+    if (
+      !response.ok ||
+      images.length !== 1 ||
+      new URL(images[0][1]).pathname !== expectedImagePath
+    ) {
+      throw new Error(`${route} did not serve its own Open Graph card in the HTML head`);
+    }
+    const description = head.match(/<meta property="og:description" content="([^"]+)"\/>/)?.[1];
+    if (!description || descriptions.has(description)) {
+      throw new Error(`${route} did not serve a distinct Open Graph description in the HTML head`);
+    }
+    descriptions.add(description);
+  }
+
+  // Exercise the bundled renderer and its local brand assets without a database.
+  for (const name of ["home", "about", "returns", "device-swap"]) {
+    const route = `/social/v1/${name}`;
+    const response = await fetch(`${origin}${route}`, { redirect: "manual" });
+    if (!response.ok || response.headers.get("content-type") !== "image/png") {
+      throw new Error(`${route} did not serve a PNG (HTTP ${response.status})\n${serverOutput}`);
+    }
+    const png = Buffer.from(await response.arrayBuffer());
+    if (png.length < 24 || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) {
+      throw new Error(`${route} did not serve a 1200 × 630 card`);
+    }
+    results.push(`200 ${route} (1200 × 630 PNG)`);
+  }
+
   /*
     The security headers, asserted against a running server rather than a unit
     test, because what matters is that the proxy actually runs on a document

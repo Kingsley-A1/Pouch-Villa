@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { catalogueSocialMetadata } from "@/lib/social-pages";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
@@ -23,10 +24,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
     getBrandBySlug(brandSlug),
   ]);
   if (category === null || brand === null) return { title: "Not found" };
-  return {
-    title: `${brand.name} ${category.name}`,
-    alternates: { canonical: `/browse/${category.slug}/${brand.slug}` },
-  };
+  return catalogueSocialMetadata(
+    `/browse/${category.slug}/${brand.slug}`,
+    `${brand.name} ${category.name}`,
+    `Browse ${brand.name} ${category.name} at Pouch Villa and find options for your device.`,
+  );
 }
 
 /**

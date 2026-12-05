@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ShoppingBag } from "@phosphor-icons/react/dist/ssr";
@@ -8,7 +8,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { resolveExistingCartId } from "@/server/cart-session";
 import { QuantityStepper } from "./quantity-stepper";
 
-export const metadata: Metadata = { title: "Your cart" };
+export const metadata = staticSocialMetadata("/cart");
 
 /**
  * A cart is per-visitor, so this can never be prerendered or cached.

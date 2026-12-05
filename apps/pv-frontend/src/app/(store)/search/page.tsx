@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import Link from "next/link";
 import { ArrowRight, DeviceMobile } from "@phosphor-icons/react/dist/ssr";
 import { listDevices, listPublishedProducts } from "@pv/backend/services/catalogue";
@@ -16,7 +16,7 @@ import { SearchField } from "./search-field";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Search" };
+export const metadata = staticSocialMetadata("/search");
 
 export default async function SearchPage({
   searchParams,

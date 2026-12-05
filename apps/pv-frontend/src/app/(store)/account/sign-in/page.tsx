@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { redirect } from "next/navigation";
 import { getCustomerPrincipal } from "@/server/customer-session";
 import { SignInForm } from "../auth-forms";
 import { GoogleSignInProblem, googleReason } from "@/components/google-sign-in-problem";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Sign in" };
+export const metadata = staticSocialMetadata("/account/sign-in");
 
 /** Confirmations of something that happened on the previous page. */
 const NOTICES: Record<string, string> = {

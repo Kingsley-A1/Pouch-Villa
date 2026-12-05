@@ -10,6 +10,7 @@ import { ReviewModal } from "@/components/review-modal";
 import { LikeButton } from "@/components/like-button";
 import { countLikes, hasLiked } from "@pv/backend/services/likes";
 import { resolveExistingLikeActor } from "@/server/like-session";
+import { catalogueSocialMetadata } from "@/lib/social-pages";
 import { truncateAtWord } from "@/lib/utils";
 import { AddToCart } from "./add-to-cart";
 
@@ -26,14 +27,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
   const product = await getPublishedProductBySlug(slug);
   if (product === null) return { title: "Product not found" };
-  return {
-    title: product.name,
-    // Its own address, so a link shared with a `?ref=` or similar folds into one URL.
-    alternates: { canonical: `/products/${product.slug}` },
-    // Search engines truncate around 160 characters, so the description is cut
-    // on a word boundary rather than mid-word by the crawler.
-    ...(product.description ? { description: truncateAtWord(product.description, 160) } : {}),
-  };
+  return catalogueSocialMetadata(
+    `/products/${product.slug}`,
+    product.name,
+    truncateAtWord(product.description ?? "", 160) ||
+      `View ${product.name} at Pouch Villa. Check the product details and available options.`,
+  );
 }
 
 export default async function ProductPage({ params }: Params) {
