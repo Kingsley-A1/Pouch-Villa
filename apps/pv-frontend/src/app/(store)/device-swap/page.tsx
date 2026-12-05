@@ -1,15 +1,10 @@
 import { staticSocialMetadata } from "@/lib/social-pages";
-import type { Metadata } from "next";
 import { absoluteUrl } from "@/lib/seo";
 import { DEVICE_SWAP_PATH } from "@/lib/store-nav";
 import { ShareDeviceSwap } from "@/components/share-device-swap";
 import { DeviceSwapForm } from "./device-swap-form";
 
-export const metadata: Metadata = {
-  title: "Device Swap Enquiry",
-  description: "Tell Pouch Villa about the smartphone, tablet or laptop you want to swap.",
-  alternates: { canonical: DEVICE_SWAP_PATH },
-};
+export const metadata = staticSocialMetadata(DEVICE_SWAP_PATH);
 
 export default function DeviceSwapPage() {
   return (

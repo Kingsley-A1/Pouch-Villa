@@ -30,7 +30,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return catalogueSocialMetadata(
     `/products/${product.slug}`,
     product.name,
-    product.description ? truncateAtWord(product.description, 160) : undefined,
+    truncateAtWord(product.description ?? "", 160) ||
+      `View ${product.name} at Pouch Villa. Check the product details and available options.`,
   );
 }
 

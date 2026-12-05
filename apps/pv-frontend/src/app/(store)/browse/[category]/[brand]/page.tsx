@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return catalogueSocialMetadata(
     `/browse/${category.slug}/${brand.slug}`,
     `${brand.name} ${category.name}`,
+    `Browse ${brand.name} ${category.name} at Pouch Villa and find options for your device.`,
   );
 }
 

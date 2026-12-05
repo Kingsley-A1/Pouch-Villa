@@ -5,6 +5,7 @@ import sharp from "sharp";
 import type { Metadata } from "next";
 import { GET } from "@/app/social/v1/[...page]/route";
 import { metadata as aboutMetadata } from "@/app/(store)/about/page";
+import { metadata as deviceSwapMetadata } from "@/app/(store)/device-swap/page";
 import { catalogueSocialMetadata, SOCIAL_PAGES, staticSocialMetadata } from "@/lib/social-pages";
 
 vi.mock("@pv/backend/services/catalogue", () => ({
@@ -26,26 +27,37 @@ function renderPage(...page: string[]) {
 }
 
 describe("Pouch Villa social preview cards", () => {
-  it("names About Us and gives every public page its own card URL", () => {
+  it("gives every public page its own description and card URL", () => {
     expect(aboutMetadata.title).toBe("About Us");
-    const actual = Object.keys(SOCIAL_PAGES).map((path) => {
+    expect(deviceSwapMetadata).toEqual(staticSocialMetadata("/device-swap"));
+    const pages = Object.keys(SOCIAL_PAGES).map((path) => {
       const metadata = staticSocialMetadata(path as keyof typeof SOCIAL_PAGES);
       const image = firstImage(metadata);
       expect(image).toMatchObject({ width: 1200, height: 630 });
       expect(metadata.twitter?.images).toEqual([image]);
+      expect(metadata.description).toBeTruthy();
+      expect(metadata.openGraph?.description).toBe(metadata.description);
+      expect(metadata.twitter?.description).toBe(metadata.description);
       const url = image && typeof image === "object" && "url" in image ? image.url : "";
       expect(String(url)).toMatch(/\/social\/v1\//);
       expect(metadata.openGraph && "url" in metadata.openGraph && metadata.openGraph.url).toBe(
         new URL(path, String(url)).href,
       );
-      return url;
+      return { url, description: metadata.description };
     });
-    expect(new Set(actual).size).toBe(actual.length);
+    expect(new Set(pages.map((page) => page.url)).size).toBe(pages.length);
+    expect(new Set(pages.map((page) => page.description)).size).toBe(pages.length);
   });
 
   it("keeps catalogue cards tied to the canonical category or product", () => {
-    const category = catalogueSocialMetadata("/browse/pouches/example", "Example Pouches");
+    const description = "Browse Example Pouches at Pouch Villa.";
+    const category = catalogueSocialMetadata(
+      "/browse/pouches/example",
+      "Example Pouches",
+      description,
+    );
     expect(category.alternates?.canonical).toBe("/browse/pouches/example");
+    expect(category.openGraph?.description).toBe(description);
     expect(firstImage(category)).toMatchObject({
       url: expect.stringContaining("/social/v1/browse/pouches/example"),
       alt: "Example Pouches — Pouch Villa",
