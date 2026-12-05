@@ -80,22 +80,13 @@ export function DeckControls({
       return found < 0 ? 0 : found;
     }
 
-    // `is-on` replays the headline entrance on whichever slide is showing. The
-    // class is removed and re-added with a reflow between, because restarting a
-    // CSS animation needs the element to leave and re-enter the animated state.
+    // The newly active slide starts its title animation as it crosses the midpoint.
     function mark() {
       if (track === null) return;
       const active = current();
       setIndex(active);
       [...track.children].forEach((slide, position) => {
-        if (position !== active) {
-          slide.classList.remove("is-on");
-          return;
-        }
-        if (!slide.classList.contains("is-on")) {
-          void (slide as HTMLElement).offsetWidth;
-          slide.classList.add("is-on");
-        }
+        slide.classList.toggle("is-on", position === active);
       });
     }
 
@@ -141,7 +132,7 @@ export function DeckControls({
       track.removeEventListener("focusin", stop);
       track.removeEventListener("touchstart", stop);
       if (frame !== null) cancelAnimationFrame(frame);
-      stop();
+      halt();
     };
   }, [count, trackId, intervalMs]);
 

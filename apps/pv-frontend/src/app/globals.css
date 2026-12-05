@@ -975,28 +975,16 @@ nav[aria-label="Breadcrumb"] + .section-space {
   animation: pv-shimmer 1.4s ease-in-out infinite;
 }
 
-/* The category showcase (components/category-mosaic.tsx).
-
-   Shares `.pv-deck-track` with the hero, so both are the browser's own
-   horizontal scroll with snap points rather than a carousel library. What is
-   different here is the framing: the name sits over the middle of the picture
-   instead of in a corner, so the picture has to be treated to carry it.
-
-   One deck at every width. The shape is what changes, not the markup: a phone
-   gets a near-square tile it can swipe, a desktop gets the wide band the client
-   asked for. Two aspect ratios are cheaper than two DOM trees, which is what
-   this was before — and a phone no longer downloads markup for a layout it
-   will never show. */
+/* Keep a slide as wide as its grid column even when desktop height is capped. */
 .pv-cat-slide {
   position: relative;
   scroll-snap-align: center;
   display: grid;
   place-items: center;
   isolation: isolate;
-  /* Base is the phone: close to square, the shape the cards already had, and
-     short enough that the row below it is still visible at 360 px. A slide that
-     fills the screen is a slide nobody knows to swipe. */
   aspect-ratio: 4 / 3.4;
+  width: 100%;
+  min-width: 0;
   overflow: hidden;
 }
 @media (min-width: 640px) {
@@ -1006,77 +994,29 @@ nav[aria-label="Breadcrumb"] + .section-space {
 }
 @media (min-width: 1024px) {
   .pv-cat-slide {
-    /* Wide and generous — the client asked for the image to expand on desktop,
-       and this is the band that does it. */
     aspect-ratio: 16 / 7;
     max-height: 32rem;
   }
 }
 
-/* Nearly sharp, and nearly full brightness.
-
-   It was `blur(3px) brightness(0.72)` under a flat 34% wash, and the client's
-   note was that the pictures looked blurry and dark. They were — but the blur
-   and the dimming were doing real work: the name is white text over an
-   arbitrary photograph the CEO uploaded, and something has to keep it legible
-   on a picture nobody has measured.
-
-   So the work moves rather than going away. The photograph comes back up to 95%
-   and to a blur you have to look for, and the darkening concentrates into the
-   middle band where the words actually sit — see `.pv-cat-scrim`. The result is
-   a brighter, sharper picture *and* better contrast where it is needed.
-
-   `scale(1.03)` still hides the transparent edge the blur leaves behind; drop
-   the blur entirely and this can go with it.
-
-   Painted below the scrim and the words, so every element carrying this class
-   MUST sit inside a stacking context — `isolation: isolate` on the frame, as
-   `.pv-cat-slide` has, or Tailwind's `isolate` as the mobile card has. A
-   negative z-index inside a plain `position: relative` parent goes behind that
-   parent's own background, which is how the phone's category cards rendered as
-   flat red squares with no picture and no fallback letter. */
 .pv-cat-photo {
   z-index: -2;
-  filter: blur(1px) brightness(0.95);
-  transform: scale(1.03);
 }
 
-/* The scrim that makes white text safe over an unknown photograph.
-
-   Strongest across the middle, where the name and the button sit, and easing
-   off towards the edges where nothing is written — which is what buys back the
-   brightness the flat wash used to take from the whole picture.
-
-   Measured in a browser, not assumed, over the worst case — a white photograph.
-   Both configurations sampled at the bands the text actually occupies:
-
-                          before                    after
-     title band           rgb(135,121,122) 4.16:1   rgb(121,97,98)   5.68:1
-     "Shop now" band      rgb(135,121,122) 4.16:1   rgb(124,101,102) 5.37:1
-     picture edge         rgb(135,121,122) 4.16:1   rgb(166,152,152) 2.78:1
-
-   The edge is where the brightness comes back, and nothing is written there.
-   Where text *is* written the contrast improves — which matters more than it
-   looks: at 4.16:1 the old treatment was **below AA** for the 12.8px "Shop
-   now", so this fixes a real defect rather than only answering a note about
-   how the pictures looked. The name is large text and needed only 3:1 either
-   way.
-
-   A pseudo-element on the slide rather than a span in the markup: it is
-   decoration with no meaning, so it has no business being a node a screen
-   reader has to skip. It was also declared twice — once here and once as a
-   class the phone cards used — and the two copies were kept in step by hand.
-   One deck means one declaration, which is one fewer thing to drift. */
-.pv-cat-slide::after {
+/* Only the area behind the title needs a scrim. Fallback artwork already has
+   enough contrast and sits out of flow, so it cannot split the slide in two. */
+.pv-cat-slide.has-photo::after,
+.pv-slide::after {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(
-    ellipse 92% 62% at 50% 50%,
-    rgba(40, 0, 3, 0.6) 0%,
-    rgba(40, 0, 3, 0.56) 55%,
-    rgba(40, 0, 3, 0.16) 100%
+  background: linear-gradient(
+    180deg,
+    transparent,
+    rgba(32, 0, 4, 0.49) 28%,
+    rgba(32, 0, 4, 0.49) 72%,
+    rgba(32, 0, 4, 0.08)
   );
 }
 
@@ -1127,13 +1067,14 @@ nav[aria-label="Breadcrumb"] + .section-space {
   /* Tighter on a phone, where the tile is short and the gap is the first thing
      that pushes the button off the picture. */
   gap: 1rem;
-  padding: 1.25rem;
+  min-width: 0;
+  padding: 1.25rem 3.5rem;
   text-align: center;
 }
 @media (min-width: 640px) {
   .pv-cat-body {
     gap: 1.5rem;
-    padding: 2rem;
+    padding: 2rem 4rem;
   }
 }
 
@@ -1148,7 +1089,8 @@ nav[aria-label="Breadcrumb"] + .section-space {
   letter-spacing: 0.01em;
   color: #ffffff;
   text-transform: uppercase;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 
 /* Square, per the client's rule for anything that is not typed into, and the
@@ -1164,7 +1106,7 @@ nav[aria-label="Breadcrumb"] + .section-space {
   padding: 0.7rem 1.8rem;
   border: 1px solid #ffffff;
   border-radius: 0;
-  background: transparent;
+  background: var(--pv-on-brand);
   color: #ffffff;
   font-family: var(--pv-font-display), var(--pv-font-sans), sans-serif;
   font-weight: 700;
@@ -1205,18 +1147,22 @@ nav[aria-label="Breadcrumb"] + .section-space {
   }
 }
 
-/* The entrance, on whichever slide is showing: the name, then the button.
-
-   The photograph never animates — it is the largest element on the band and
-   fading it in is how an LCP lands late. Delays are utility-free literal rules
-   here because they belong to these two elements and nothing else. */
+/* The title moves as one line of copy. Keep the artwork and CTA visible. */
 @media (prefers-reduced-motion: no-preference) {
   .pv-cat-slide.is-on .pv-cat-title,
-  .pv-cat-slide.is-on .pv-cat-cta {
-    animation: rise-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+  .pv-slide.is-on .pv-slide-title {
+    animation: pv-slide-title-in 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
-  .pv-cat-slide.is-on .pv-cat-cta {
-    animation-delay: 220ms;
+}
+
+@keyframes pv-slide-title-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.55rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
@@ -1279,6 +1225,7 @@ nav[aria-label="Breadcrumb"] + .section-space {
    Everything here is written so that with `pv-hero-controls` removed the deck is
    still a usable, reachable strip of slides. */
 .pv-deck-track {
+  position: relative;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 100%;
@@ -1296,8 +1243,11 @@ nav[aria-label="Breadcrumb"] + .section-space {
   position: relative;
   scroll-snap-align: center;
   display: grid;
-  align-content: end;
+  place-items: center;
   isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
   /* Wide enough to be a banner, tall enough that the headline is not squeezed
      against the button at 360 px. The min-height is what stops a very wide
      desktop turning the hero into a letterbox slot. */
@@ -1314,29 +1264,14 @@ nav[aria-label="Breadcrumb"] + .section-space {
   z-index: -2;
 }
 
-/* A gradient scrim, angled so it is heaviest exactly where the text sits.
-   A flat overlay would either wash out the photograph or leave the headline
-   unreadable over its bright corner; this keeps white above 4.5:1 across the
-   text column while the far side of the picture stays almost untouched. */
-.pv-slide::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    75deg,
-    rgba(70, 0, 4, 0.9) 8%,
-    rgba(70, 0, 4, 0.55) 55%,
-    rgba(70, 0, 4, 0.15) 100%
-  );
-}
-
 .pv-slide-body {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: 1rem;
-  max-width: 42ch;
-  padding: clamp(1.25rem, 4vw, 3rem);
+  min-width: 0;
+  max-width: 48rem;
+  padding: 1.25rem 3.5rem;
+  text-align: center;
 }
 
 .pv-slide-kicker {
@@ -1355,12 +1290,8 @@ nav[aria-label="Breadcrumb"] + .section-space {
   line-height: 1.04;
   letter-spacing: -0.02em;
   color: #ffffff;
-  /* The words are inline-blocks so each can be transformed on its own; the gap
-     between them therefore has to be drawn rather than inherited from the space
-     characters the split removed. */
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.28em;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
 }
 
 .pv-slide-cta {
@@ -1386,24 +1317,6 @@ nav[aria-label="Breadcrumb"] + .section-space {
   background: #f7d0d3;
   border-color: #f7d0d3;
   transform: translateY(-1px);
-}
-
-/* The entrance, and only on the slide currently showing.
-
-   The photograph never participates: it is the LCP element and an image that
-   fades in is an LCP that lands late. Only the text moves. */
-@media (prefers-reduced-motion: no-preference) {
-  .pv-slide.is-on .pv-slide-kicker,
-  .pv-slide.is-on .pv-w,
-  .pv-slide.is-on .pv-slide-cta {
-    animation: rise-in 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-  .pv-slide.is-on .pv-slide-cta {
-    animation-delay: 320ms;
-  }
-}
-.pv-w {
-  display: inline-block;
 }
 
 .pv-deck-arrow {

@@ -66,7 +66,9 @@ describe("category mosaic", () => {
 
   it("draws a letter where no photograph has been set", () => {
     render(<CategoryMosaic categories={[withoutPhoto]} />);
-    expect(screen.getAllByText("A").length).toBeGreaterThan(0);
+    expect(screen.getByText("A")).toHaveClass("absolute", "inset-0");
+    expect(ruleBody(".pv-cat-slide")).toContain("width: 100%");
+    expect(ruleBody(".pv-cat-slide")).toContain("min-width: 0");
   });
 
   /**
@@ -83,9 +85,13 @@ describe("category mosaic", () => {
     for (const element of haloed) expect(element.className).toContain("pv-loop");
   });
 
-  /** White name over an arbitrary photograph is only legible because of this. */
-  it("scrims every slide's photograph", () => {
-    expect(ruleBody(".pv-cat-slide::after")).toContain("radial-gradient");
+  it("shades photos only and fades the title of the active slide", () => {
+    const { container } = render(<CategoryMosaic categories={[withPhoto, withoutPhoto]} />);
+    expect(container.querySelectorAll(".pv-cat-slide.has-photo")).toHaveLength(1);
+    expect(css).toContain(".pv-cat-slide.has-photo::after,");
+    expect(ruleBody(".pv-slide::after")).toContain("linear-gradient");
+    expect(css).toContain(".pv-cat-slide.is-on .pv-cat-title");
+    expect(css).toContain("@keyframes pv-slide-title-in");
   });
 
   /**
