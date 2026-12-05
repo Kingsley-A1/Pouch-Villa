@@ -6,12 +6,17 @@ captures the device type, model, name, phone/WhatsApp, 15 condition answers,
 battery health when known, and optional notes. The share control sends only
 the public page URL.
 
+Customers can select **Download PDF** for a copy of their completed form.
+The copy is marked as a draft. **Send enquiry** submits the request and shows
+the receipt confirmation.
+
 Staff with **View and handle contact requests** open **Admin → Contact Requests
 → Device swaps** to review the checklist, call or message the customer, and
 track follow-up with the existing New, In progress, and Closed statuses. Staff
 verify device condition before quoting. The public form confirms receipt on
 screen. A new enquiry alerts the configured operations inbox through Resend
 with a link to Admin. The email contains no customer data.
+Staff can download a submitted PDF from the matching request in the inbox.
 
 ## API and deployment
 
@@ -21,6 +26,11 @@ with a link to Admin. The email contains no customer data.
 first receipt returns `201`, a replay returns `200`, and reuse of a key with a
 different payload returns `409`. Invalid input returns `422` and a rate limit
 returns `429`. The response contains the confirmation only.
+
+`POST /api/v1/device-swap-enquiries/pdf` accepts the same JSON and returns the
+draft PDF. It does not create an enquiry. Staff downloads use
+`GET /api/v1/admin/device-swap-enquiries/{id}/pdf` and require `enquiry.manage`.
+Both downloads use private, no-store responses.
 
 Apply migration `0018_device_swap_enquiry.sql` through `pnpm run db:migrate`
 before serving the new application version. The migration preserves existing

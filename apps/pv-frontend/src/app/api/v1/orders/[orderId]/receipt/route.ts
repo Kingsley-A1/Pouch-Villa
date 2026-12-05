@@ -7,6 +7,7 @@ import { staffHasPermission } from "@pv/backend/services/roles";
 import { getCustomerPrincipal } from "@/server/customer-session";
 import { getStaffPrincipal } from "@/server/session";
 import { hasOrderAccess } from "@/server/order-access";
+import { pdfAttachment } from "@/server/pdf-attachment";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -69,17 +70,7 @@ export async function GET(request: Request, context: { params: Promise<{ orderId
     return new Response("Not found", { status: 404 });
   }
 
-  return new Response(new Uint8Array(document.bytes), {
-    headers: {
-      "Content-Type": document.contentType,
-      "Content-Length": String(document.bytes.byteLength),
-      "Content-Disposition": `attachment; filename="${document.filename}"`,
-      // Carries a name, a phone number and an address. It must not sit in a
-      // shared cache, nor in this browser's disk cache after a sign-out.
-      "Cache-Control": "no-store, private",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return pdfAttachment(document.bytes, document.filename);
 }
 
 async function mayRead(customerId: string | null, reference: string): Promise<boolean> {
