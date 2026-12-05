@@ -152,8 +152,14 @@ export async function submitDeviceSwapEnquiry(
 ): Promise<{ replayed: boolean }> {
   const phone = assertPhone(input.phone);
   const notes = input.notes ?? "";
-  const { deviceType, model, checks, batteryHealth } = input;
-  const details: DeviceSwapDetails = { deviceType, model, checks, batteryHealth };
+  const { deviceType, model, desiredDevice, checks, batteryHealth } = input;
+  const details: DeviceSwapDetails = {
+    deviceType,
+    model,
+    checks,
+    batteryHealth,
+    ...(desiredDevice ? { desiredDevice } : {}),
+  };
   const requestHash = createHash("sha256")
     .update(
       JSON.stringify([
@@ -164,6 +170,8 @@ export async function submitDeviceSwapEnquiry(
         DEVICE_SWAP_CHECKS.map(({ id }) => checks[id]),
         batteryHealth,
         notes,
+        // Keep the same hash when replaying enquiries from before this field existed.
+        ...(desiredDevice ? [desiredDevice] : []),
       ]),
     )
     .digest("hex");

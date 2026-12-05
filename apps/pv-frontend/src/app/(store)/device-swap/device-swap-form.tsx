@@ -46,6 +46,7 @@ export function DeviceSwapForm() {
       name: form.get("name"),
       phone: form.get("phone"),
       model: form.get("model"),
+      desiredDevice: form.get("desiredDevice") ?? undefined,
       checks: Object.fromEntries(DEVICE_SWAP_CHECKS.map(({ id }) => [id, form.get(id)])),
       batteryHealth: typeof battery === "string" && battery !== "" ? Number(battery) : null,
       notes: form.get("notes"),
@@ -159,8 +160,12 @@ export function DeviceSwapForm() {
             />
           </label>
           <label>
-            <span className="label">Device model</span>
+            <span className="label">Your Current Device</span>
             <input name="model" className="field" required maxLength={120} />
+          </label>
+          <label>
+            <span className="label">Device you want to swap to (optional)</span>
+            <input name="desiredDevice" className="field" maxLength={120} />
           </label>
         </div>
 

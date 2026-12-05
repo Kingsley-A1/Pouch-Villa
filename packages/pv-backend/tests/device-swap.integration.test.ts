@@ -24,6 +24,7 @@ describeDb("device swap enquiries", () => {
     phone,
     deviceType: "laptop",
     model: "Test laptop",
+    desiredDevice: "Test tablet",
     checks: Object.fromEntries(
       DEVICE_SWAP_CHECKS.map(({ id }) => [id, id === "earpiece" ? "not_applicable" : "unsure"]),
     ),
@@ -66,6 +67,9 @@ describeDb("device swap enquiries", () => {
     await expect(
       submitDeviceSwapEnquiry({ ...input, notes: "Edited" }, key, {}),
     ).rejects.toBeInstanceOf(DeviceSwapConflictError);
+    await expect(
+      submitDeviceSwapEnquiry({ ...input, desiredDevice: "Another tablet" }, key, {}),
+    ).rejects.toBeInstanceOf(DeviceSwapConflictError);
 
     const regular = await submitContactRequest({
       name,
@@ -79,6 +83,7 @@ describeDb("device swap enquiries", () => {
     expect(swap?.deviceSwap).toEqual({
       deviceType: input.deviceType,
       model: input.model,
+      desiredDevice: input.desiredDevice,
       checks: input.checks,
       batteryHealth: 0,
     });

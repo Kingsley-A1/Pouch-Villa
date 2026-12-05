@@ -41,7 +41,8 @@ describe("device swap form", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(RETRY_ERROR);
-    expect(screen.getByLabelText("Device model")).toHaveValue("Test laptop");
+    expect(screen.getByLabelText("Your Current Device")).toHaveValue("Test laptop");
+    expect(screen.getByLabelText(/Device you want to swap to/i)).toHaveValue("Test tablet");
     expect(screen.getByRole("radio", { name: "Laptop" })).toBeChecked();
 
     fireEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
@@ -50,6 +51,11 @@ describe("device swap form", () => {
     await waitFor(() => expect(fetchApi).toHaveBeenCalledTimes(2));
     const [first, second] = fetchApi.mock.calls;
     expect(first).toEqual(second);
+    expect(JSON.parse(first?.[1].body)).toMatchObject({
+      model: "Test laptop",
+      desiredDevice: "Test tablet",
+      batteryHealth: null,
+    });
     expect(fetchApi).toHaveBeenCalledWith(
       "/api/v1/device-swap-enquiries",
       expect.objectContaining({
@@ -70,10 +76,13 @@ describe("device swap form", () => {
       await waitFor(() => expect(download).toHaveBeenCalledOnce());
       expect(fetchApi).toHaveBeenCalledExactlyOnceWith(
         "/api/v1/device-swap-enquiries/pdf",
-        expect.objectContaining({ method: "POST", body: expect.stringContaining("Test laptop") }),
+        expect.objectContaining({
+          method: "POST",
+          body: expect.stringContaining('"desiredDevice":"Test tablet"'),
+        }),
       );
       expect(screen.queryByRole("status")).not.toBeInTheDocument();
-      expect(screen.getByLabelText("Device model")).toHaveValue("Test laptop");
+      expect(screen.getByLabelText("Your Current Device")).toHaveValue("Test laptop");
     } finally {
       download.mockRestore();
     }
@@ -85,7 +94,12 @@ function fillEnquiry() {
   fireEvent.click(screen.getByRole("radio", { name: "Laptop" }));
   fireEvent.change(screen.getByLabelText("Customer name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText("Phone/WhatsApp"), { target: { value: "08012345678" } });
-  fireEvent.change(screen.getByLabelText("Device model"), { target: { value: "Test laptop" } });
+  fireEvent.change(screen.getByLabelText("Your Current Device"), {
+    target: { value: "Test laptop" },
+  });
+  fireEvent.change(screen.getByLabelText(/Device you want to swap to/i), {
+    target: { value: "Test tablet" },
+  });
   for (const check of DEVICE_SWAP_CHECKS) {
     fireEvent.click(
       within(screen.getByRole("group", { name: check.label })).getByRole("radio", {
