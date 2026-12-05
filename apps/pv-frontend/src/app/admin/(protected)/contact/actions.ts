@@ -33,6 +33,7 @@ export async function setEnquiryStatusAction(
   }
 
   revalidatePath("/admin/contact");
+  revalidatePath("/admin/device-swaps");
   return { error: null, message: "Updated." };
 }
 
@@ -41,4 +42,5 @@ export async function deleteEnquiryAction(id: string): Promise<void> {
   const principal = await requirePermission("enquiry.manage");
   await softDeleteContactRequest(id, "Removed by staff", { staffId: principal.staffId });
   revalidatePath("/admin/contact");
+  revalidatePath("/admin/device-swaps");
 }

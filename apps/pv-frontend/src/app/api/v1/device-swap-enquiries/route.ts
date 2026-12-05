@@ -43,9 +43,9 @@ export async function POST(request: Request) {
               blocks: [
                 {
                   type: "paragraph",
-                  text: "Review this enquiry in Contact Requests → Device swaps.",
+                  text: "Review this enquiry in Admin → Device Swaps.",
                 },
-                { type: "paragraph", text: absoluteSiteUrl("/admin/contact?kind=device-swap") },
+                { type: "paragraph", text: absoluteSiteUrl("/admin/device-swaps") },
               ],
             },
           }),

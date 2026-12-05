@@ -51,7 +51,7 @@ describe("device swap enquiry API", () => {
     for (const privateField of [enquiry.name, enquiry.phone, enquiry.model, enquiry.notes]) {
       expect(alert).not.toContain(privateField);
     }
-    expect(alert).toContain("/admin/contact?kind=device-swap");
+    expect(alert).toContain("/admin/device-swaps");
   });
 
   it("does not alert twice and rejects incomplete checklists", async () => {

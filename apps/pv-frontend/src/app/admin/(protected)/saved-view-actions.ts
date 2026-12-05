@@ -28,6 +28,11 @@ function screenFrom(formData: FormData): ViewScreen | null {
   return typeof value === "string" && isViewScreen(value) ? value : null;
 }
 
+function refreshViews(screen: ViewScreen) {
+  revalidatePath(`/admin/${screen}`);
+  if (screen === "contact") revalidatePath("/admin/device-swaps");
+}
+
 export async function saveViewAction(
   _previous: ActionState,
   formData: FormData,
@@ -56,12 +61,12 @@ export async function saveViewAction(
     return toActionError(error, "That view could not be saved.");
   }
 
-  revalidatePath(`/admin/${screen}`);
+  refreshViews(screen);
   return { error: null, message: "Saved." };
 }
 
 export async function deleteViewAction(viewId: string, screen: string): Promise<void> {
   const principal = await requireStaffPrincipal();
   await deleteSavedView(viewId, { staffId: principal.staffId });
-  if (isViewScreen(screen)) revalidatePath(`/admin/${screen}`);
+  if (isViewScreen(screen)) refreshViews(screen);
 }

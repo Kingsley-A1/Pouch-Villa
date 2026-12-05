@@ -109,6 +109,7 @@ const protectedAdminRoutes = [
   "/admin/customers",
   "/admin/reviews",
   "/admin/contact",
+  "/admin/device-swaps",
   "/admin/staff",
   "/admin/roles",
   "/admin/settings",

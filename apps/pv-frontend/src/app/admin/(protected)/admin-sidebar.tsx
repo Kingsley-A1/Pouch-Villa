@@ -4,6 +4,7 @@ import { useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  ArrowsLeftRight,
   ArrowSquareOut,
   ChatCircleDots,
   CreditCard,
@@ -40,6 +41,7 @@ const SECTION_ICONS: Record<string, typeof SquaresFour> = {
   "/admin/customers": Users,
   "/admin/reviews": Star,
   "/admin/contact": ChatCircleDots,
+  "/admin/device-swaps": ArrowsLeftRight,
   "/admin/staff": IdentificationCard,
   "/admin/roles": ShieldCheck,
   "/admin/settings": GearSix,

@@ -3,7 +3,7 @@ import type { DeviceSwapEnquiry } from "../domain/device-swap";
 import { assertPhone, formatPhoneLocal } from "../domain/phone";
 import { getContactRequest } from "./contact";
 
-export function buildDeviceSwapDraft(input: DeviceSwapEnquiry): Promise<Uint8Array> {
+export function buildDeviceSwapCustomerCopy(input: DeviceSwapEnquiry): Promise<Uint8Array> {
   return renderDeviceSwapPdf({
     ...input,
     phone: formatPhoneLocal(assertPhone(input.phone)),

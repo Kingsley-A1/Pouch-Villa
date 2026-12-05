@@ -7,17 +7,19 @@ answers, battery health when known, and optional notes. Customers can also
 enter the device they want to swap to. Staff see both devices in the inbox and
 both PDF copies include them. The share control sends only the public page URL.
 
-Customers can select **Download PDF** for a copy of their completed form.
-The copy is marked as a draft. **Send enquiry** submits the request and shows
-the receipt confirmation.
+Customers can select **Download PDF** for a document labelled **Customer
+Copy**. **Send enquiry** submits the request and opens a confirmation with
+another **Download PDF** button for the answers they just sent.
 
-Staff with **View and handle contact requests** open **Admin → Contact Requests
-→ Device swaps** to review the checklist, call or message the customer, and
+Staff with **View and handle contact requests** open **Admin → Device Swaps**
+to review the checklist, call or message the customer, and
 track follow-up with the existing New, In progress, and Closed statuses. Staff
 verify device condition before quoting. The public form confirms receipt on
 screen. A new enquiry alerts the configured operations inbox through Resend
 with a link to Admin. The email contains no customer data.
 Staff can download a submitted PDF from the matching request in the inbox.
+Earlier links to the Device swaps filter in Contact Requests redirect to the
+dedicated page.
 
 ## API and deployment
 
@@ -29,7 +31,7 @@ different payload returns `409`. Invalid input returns `422` and a rate limit
 returns `429`. The response contains the confirmation only.
 
 `POST /api/v1/device-swap-enquiries/pdf` accepts the same JSON and returns the
-draft PDF. It does not create an enquiry. Staff downloads use
+customer PDF from the form answers. Staff downloads use
 `GET /api/v1/admin/device-swap-enquiries/{id}/pdf` and require `enquiry.manage`.
 Both downloads use private, no-store responses.
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useCallback, useRef, useState, type FormEvent } from "react";
 import {
   ArrowsLeftRight,
   DeviceMobile,
@@ -26,13 +26,29 @@ const checkColumns =
 
 export function DeviceSwapForm() {
   const [pending, setPending] = useState<"send" | "download" | null>(null);
-  const [received, setReceived] = useState(false);
+  const [submittedBody, setSubmittedBody] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const attempt = useRef<{ body: string; key: string } | null>(null);
+  const focusConfirmation = useCallback((confirmation: HTMLDivElement | null) => {
+    confirmation?.focus();
+  }, []);
+
+  async function downloadCopy(body: string) {
+    if (pending) return;
+    setError(null);
+    setPending("download");
+    try {
+      await downloadEnquiry(body);
+    } catch {
+      setError(downloadError);
+    } finally {
+      setPending(null);
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || received) return;
+    if (pending || submittedBody !== null) return;
 
     const submitter = (event.nativeEvent as SubmitEvent).submitter;
     const action =
@@ -57,14 +73,14 @@ export function DeviceSwapForm() {
     }
 
     const body = JSON.stringify(parsed.data);
-    setError(null);
-    setPending(action);
-    try {
-      if (action === "download") {
-        await downloadEnquiry(body);
-        return;
-      }
+    if (action === "download") {
+      await downloadCopy(body);
+      return;
+    }
 
+    setError(null);
+    setPending("send");
+    try {
       if (attempt.current?.body !== body) {
         attempt.current = { body, key: crypto.randomUUID() };
       }
@@ -77,32 +93,43 @@ export function DeviceSwapForm() {
         body,
       });
       const result: ApiResult<{ message: string }> = await response.json();
-      if (response.ok && result.ok) setReceived(true);
+      if (response.ok && result.ok) setSubmittedBody(body);
       else if (!result.ok && result.error.code === "rate_limited") setError(result.error.message);
       else setError(sendError);
     } catch {
-      setError(action === "download" ? downloadError : sendError);
+      setError(sendError);
     } finally {
       setPending(null);
     }
   }
 
-  if (received) {
+  if (submittedBody !== null) {
     return (
-      <div
-        className="card-surface px-5 py-9 text-center sm:p-10"
-        role="status"
-        tabIndex={-1}
-        ref={(confirmation) => confirmation?.focus()}
-      >
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-(--pv-wash) text-(--pv-red)">
-          <ThumbsUp size={34} weight="fill" aria-hidden="true" />
-        </span>
-        <h2 className="mt-4 text-xl font-bold">Enquiry received!</h2>
-        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-(--pv-muted)">
-          You’re one step closer to your next device. We’ll reach out by phone or WhatsApp to talk
-          through your swap.
-        </p>
+      <div className="card-surface px-5 py-9 text-center sm:p-10">
+        <div role="status" tabIndex={-1} ref={focusConfirmation}>
+          <span className="mx-auto grid size-16 place-items-center rounded-full bg-(--pv-wash) text-(--pv-red)">
+            <ThumbsUp size={34} weight="fill" aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-xl font-bold">Enquiry received!</h2>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-(--pv-muted)">
+            You’re one step closer to your next device. We’ll reach out by phone or WhatsApp to talk
+            through your swap.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="button-secondary mt-5"
+          disabled={pending !== null}
+          onClick={() => void downloadCopy(submittedBody)}
+        >
+          <DownloadSimple size={18} aria-hidden="true" />
+          {pending === "download" ? "Preparing PDF…" : "Download PDF"}
+        </button>
+        {error ? (
+          <p className="mt-3 text-sm text-(--pv-danger)" role="alert">
+            {error}
+          </p>
+        ) : null}
       </div>
     );
   }
