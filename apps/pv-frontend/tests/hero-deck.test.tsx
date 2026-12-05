@@ -63,11 +63,10 @@ describe("hero deck", () => {
     expect(ours).toEqual([]);
   });
 
-  it("staggers the headline word by word using delay classes", () => {
+  it("keeps the headline together so it fades in as one readable title", () => {
     const { container } = render(<HeroDeck slides={[slide({ headline: "One two three" })]} />);
-    const words = container.querySelectorAll(".pv-w");
-    expect(words).toHaveLength(3);
-    expect(words[1]?.className).toContain("animation-delay");
+    expect(container.querySelector(".pv-slide-title")?.childElementCount).toBe(0);
+    expect(screen.getByText("One two three")).toBeVisible();
   });
 
   it("uses the CEO's button label when they wrote one", () => {
