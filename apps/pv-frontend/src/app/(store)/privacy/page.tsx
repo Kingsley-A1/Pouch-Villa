@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { pick, readSettings } from "@pv/backend/services/settings";
 import { PolicyPage } from "@/components/policy-page";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  alternates: { canonical: "/privacy" },
-};
+export const metadata = staticSocialMetadata("/privacy");
 
 /**
  * Read from the settings store on every request, so the client can correct their

@@ -64,6 +64,14 @@ const nextConfig: NextConfig = {
      */
     viewTransition: true,
   },
+  // Social platforms can retain the former file-convention URLs.
+  async redirects() {
+    return ["/opengraph-image.png", "/twitter-image.png"].map((source) => ({
+      source,
+      destination: "/social/v1/home",
+      permanent: true,
+    }));
+  },
   poweredByHeader: false,
 };
 

@@ -1,14 +1,10 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { readSettings, pick } from "@pv/backend/services/settings";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { AwaitingConfirmation } from "@/components/awaiting-confirmation";
 import { ContactForm } from "./contact-form";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch with Pouch Villa.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata = staticSocialMetadata("/contact");
 
 export const dynamic = "force-dynamic";
 

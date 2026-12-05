@@ -12,6 +12,7 @@ import { CategoryFilter } from "@/components/category-filter";
 import { DeviceFinder } from "@/components/device-finder";
 import { toSingle } from "@/lib/utils";
 import { isIndexable } from "@/lib/seo";
+import { staticSocialMetadata } from "@/lib/social-pages";
 
 /**
  * Catalogue and settings come from the database, so this renders per request.
@@ -34,8 +35,7 @@ export async function generateMetadata({
   const params = await searchParams;
   const filtered = ["category", "brand", "device"].some((key) => toSingle(params[key]));
   return {
-    title: "Shop",
-    alternates: { canonical: "/shop" },
+    ...staticSocialMetadata("/shop"),
     // Where the whole site is closed to indexing, the root layout already says so.
     ...(filtered && isIndexable ? { robots: { index: false, follow: true } } : {}),
   };

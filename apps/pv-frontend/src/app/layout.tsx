@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { isIndexable, siteUrl } from "@/lib/seo";
+import { SOCIAL_PAGES } from "@/lib/social-pages";
 import { readThemePreference } from "@/server/theme";
 
 /**
@@ -24,9 +25,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/playfair-display";
 import "./globals.css";
 
-const title = "Pouch Villa";
-const description =
-  "Phone pouches, cases and device accessories from Pouch Villa. Browse the range, order online and pay by transfer.";
+const { title, description } = SOCIAL_PAGES["/"];
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -41,8 +40,6 @@ export const metadata: Metadata = {
   robots: isIndexable
     ? { index: true, follow: true, googleBot: { index: true, follow: true } }
     : { index: false, follow: false },
-  // The og:image and twitter:image tags, with their type and dimensions, come from
-  // src/app/opengraph-image.png and twitter-image.png via the file convention.
   openGraph: {
     type: "website",
     siteName: "Pouch Villa",

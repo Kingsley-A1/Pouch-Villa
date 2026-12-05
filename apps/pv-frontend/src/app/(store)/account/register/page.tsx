@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { redirect } from "next/navigation";
 import { MINIMUM_PASSWORD_LENGTH } from "@pv/backend/auth/password";
 import { getCustomerPrincipal } from "@/server/customer-session";
@@ -6,7 +6,7 @@ import { RegisterForm } from "../auth-forms";
 import { GoogleSignInProblem, googleReason } from "@/components/google-sign-in-problem";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Create an account" };
+export const metadata = staticSocialMetadata("/account/register");
 
 export default async function RegisterPage({
   searchParams,

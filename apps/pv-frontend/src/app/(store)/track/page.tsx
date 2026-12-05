@@ -1,11 +1,8 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { TrackForm } from "./track-form";
 
-export const metadata: Metadata = {
-  title: "Track your order",
-  description: "Check the status of a Pouch Villa order.",
-};
+export const metadata = staticSocialMetadata("/track");
 
 type Params = { searchParams: Promise<{ reference?: string }> };
 

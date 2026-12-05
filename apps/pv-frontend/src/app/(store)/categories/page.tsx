@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { listCategoryCards } from "@pv/backend/services/catalogue";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CategoryCard } from "@/components/category-card";
@@ -10,10 +10,7 @@ import { CategoryCard } from "@/components/category-card";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Categories",
-  alternates: { canonical: "/categories" },
-};
+export const metadata = staticSocialMetadata("/categories");
 
 /**
  * Every category as a card, in one grid rather than a heading per parent with

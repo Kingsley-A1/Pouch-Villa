@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -27,7 +27,7 @@ import { likeSummaryFor } from "@/server/product-likes";
  */
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { alternates: { canonical: "/" } };
+export const metadata = staticSocialMetadata("/");
 
 /**
  * The shop's own pitch, used until the CEO writes their own in Settings.

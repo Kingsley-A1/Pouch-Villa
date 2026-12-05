@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { catalogueSocialMetadata } from "@/lib/social-pages";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
@@ -20,7 +21,7 @@ type Params = { params: Promise<{ category: string }> };
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const category = await getCategoryBySlug((await params).category);
   if (category === null) return { title: "Not found" };
-  return { title: category.name, alternates: { canonical: `/browse/${category.slug}` } };
+  return catalogueSocialMetadata(`/browse/${category.slug}`, category.name);
 }
 
 /**

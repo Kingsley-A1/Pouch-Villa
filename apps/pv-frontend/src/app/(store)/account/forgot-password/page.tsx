@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import { MINIMUM_PASSWORD_LENGTH } from "@pv/backend/auth/password";
 import { ResetFlow } from "./reset-flow";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Reset your password" };
+export const metadata = staticSocialMetadata("/account/forgot-password");
 
 export default function ForgotPasswordPage() {
   return (

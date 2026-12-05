@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { staticSocialMetadata } from "@/lib/social-pages";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { readCart } from "@pv/backend/services/cart";
@@ -10,7 +10,7 @@ import { resolveExistingCartId } from "@/server/cart-session";
 import { getCustomerPrincipal } from "@/server/customer-session";
 import { CheckoutForm } from "./checkout-form";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata = staticSocialMetadata("/checkout");
 export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
