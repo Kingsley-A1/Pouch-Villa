@@ -33,14 +33,6 @@ export function CategoryMosaic({ categories }: { categories: CategoryCard[] }) {
   return <CategoryDeck categories={categories} />;
 }
 
-/**
- * One category at a time, taller on a phone and wider on a desktop.
- *
- * The photograph is blurred and darkened a little. That is not decoration — the
- * name sits over the middle of an arbitrary image the CEO uploaded, and there is
- * no other way to keep white text above 4.5:1 on a picture nobody has measured.
- * The blur is slight enough that the product is still legible behind it.
- */
 function CategoryDeck({ categories }: { categories: CategoryCard[] }) {
   return (
     <section className="relative" aria-roledescription="carousel" aria-label="Shop by category">
@@ -48,15 +40,17 @@ function CategoryDeck({ categories }: { categories: CategoryCard[] }) {
         {categories.map((category, index) => (
           <article
             key={category.id}
-            className={cn("pv-cat-slide", index === 0 && "is-on")}
+            className={cn(
+              "pv-cat-slide",
+              category.image !== null && "has-photo",
+              index === 0 && "is-on",
+            )}
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${categories.length}`}
           >
             <Art category={category} sizes="100vw" className="pv-cat-photo" />
 
             <div className="pv-cat-body">
-              {/* The name arrives first, then the button — the order the client
-                  described, and the order somebody reads them in anyway. */}
               <p className="pv-cat-title">{category.name}</p>
               <Link href={`/browse/${category.slug}`} className="pv-cat-cta pv-cta-halo pv-loop">
                 Shop Now
@@ -79,12 +73,6 @@ function CategoryDeck({ categories }: { categories: CategoryCard[] }) {
   );
 }
 
-/**
- * The picture, or a lettered panel where the CEO has not set one.
- *
- * Shared so the two presentations cannot drift into showing different artwork —
- * and so the fallback for an unphotographed category is written once.
- */
 function Art({
   category,
   sizes,
@@ -99,8 +87,8 @@ function Art({
       <span
         aria-hidden="true"
         className={cn(
-          "grid h-full w-full place-items-center bg-(--pv-wash) text-6xl font-black",
-          "text-[color-mix(in_srgb,var(--pv-ink)_22%,transparent)]",
+          "absolute inset-0 grid place-items-center bg-(--pv-surface) text-[clamp(8rem,35vw,24rem)] leading-none font-black",
+          "text-[color-mix(in_srgb,var(--pv-ink)_9%,transparent)]",
           className,
         )}
       >
@@ -115,23 +103,8 @@ function Art({
       alt=""
       fill
       sizes={sizes}
-      /*
-        Lazy, and never `priority`, in both presentations.
-
-        Both the stack and the deck are in the HTML at once — CSS decides which
-        one a visitor sees — so an eager image here would make a phone download
-        the desktop deck's 100vw photograph it will never display. Lazy loading
-        is what keeps the hidden half free: a browser does not fetch a lazy image
-        inside a `display: none` subtree.
-
-        Neither is the LCP element either way; the band sits below the headline.
-      */
       loading="lazy"
-      className={cn(
-        "object-cover transition-transform duration-500 group-hover:scale-[1.06]",
-        "motion-reduce:transition-none motion-reduce:group-hover:scale-100",
-        className,
-      )}
+      className={cn("object-cover", className)}
     />
   );
 }
