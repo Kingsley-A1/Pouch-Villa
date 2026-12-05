@@ -1,5 +1,5 @@
 import { DEVICE_SWAP_PDF_FILENAME, deviceSwapEnquirySchema } from "@pv/backend/domain/device-swap";
-import { buildDeviceSwapDraft } from "@pv/backend/services/device-swap-documents";
+import { buildDeviceSwapCustomerCopy } from "@pv/backend/services/device-swap-documents";
 import { fail, parseJson, toApiError } from "@/server/api";
 import { pdfAttachment } from "@/server/pdf-attachment";
 
@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!parsed.ok) return parsed.response;
 
   try {
-    return pdfAttachment(await buildDeviceSwapDraft(parsed.data), DEVICE_SWAP_PDF_FILENAME);
+    return pdfAttachment(await buildDeviceSwapCustomerCopy(parsed.data), DEVICE_SWAP_PDF_FILENAME);
   } catch (error) {
     return toApiError(error);
   }

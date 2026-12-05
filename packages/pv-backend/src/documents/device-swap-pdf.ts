@@ -79,7 +79,6 @@ export async function renderDeviceSwapPdf(document: DeviceSwapDocument): Promise
     `${TITLE} — Pouch Villa`,
     "Bespoke Technologies",
   );
-  const draft = document.submittedAt === null;
   let page = addShopPage(pdf);
   let y = PAGE_HEIGHT - MARGIN;
 
@@ -88,7 +87,7 @@ export async function renderDeviceSwapPdf(document: DeviceSwapDocument): Promise
 
   page.drawImage(logo, { x: MARGIN, y: y - LOGO_HEIGHT, width: LOGO_WIDTH, height: LOGO_HEIGHT });
   drawRight(page, TITLE, { right: RIGHT_EDGE, y: y - 23, font: bold, size: 23, colour: INK });
-  drawRight(page, draft ? "DRAFT COPY" : "SUBMITTED ENQUIRY", {
+  drawRight(page, document.submittedAt === null ? "CUSTOMER COPY" : "SUBMITTED ENQUIRY", {
     right: RIGHT_EDGE,
     y: y - 43,
     font: bold,
@@ -192,19 +191,13 @@ export async function renderDeviceSwapPdf(document: DeviceSwapDocument): Promise
 
   for (const [index, sheet] of pdf.getPages().entries()) {
     drawRule(sheet, MARGIN, MARGIN + 4, WIDTH, LINE);
-    drawLeft(
-      sheet,
-      draft
-        ? "Send the enquiry on Pouch Villa to submit these details."
-        : "Pouch Villa · Device Swap",
-      {
-        x: MARGIN,
-        y: MARGIN - 10,
-        font: regular,
-        size: 8,
-        colour: MUTED,
-      },
-    );
+    drawLeft(sheet, "Pouch Villa · Device Swap", {
+      x: MARGIN,
+      y: MARGIN - 10,
+      font: regular,
+      size: 8,
+      colour: MUTED,
+    });
     drawRight(sheet, `${index + 1} / ${pdf.getPageCount()}`, {
       right: RIGHT_EDGE,
       y: MARGIN - 10,

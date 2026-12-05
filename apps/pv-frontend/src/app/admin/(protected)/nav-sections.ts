@@ -26,6 +26,7 @@ export const NAV_SECTIONS: NavSection[] = [
   { label: "Customers", href: "/admin/customers", permission: "customer.view" },
   { label: "Reviews", href: "/admin/reviews", permission: "review.moderate" },
   { label: "Contact Requests", href: "/admin/contact", permission: "enquiry.manage" },
+  { label: "Device Swaps", href: "/admin/device-swaps", permission: "enquiry.manage" },
   { label: "Staff", href: "/admin/staff", permission: "staff.view" },
   { label: "Roles & Permissions", href: "/admin/roles", permission: "role.manage" },
   { label: "Settings", href: "/admin/settings", permission: "settings.view" },

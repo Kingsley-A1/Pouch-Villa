@@ -87,6 +87,41 @@ describe("device swap form", () => {
       download.mockRestore();
     }
   });
+
+  it("downloads the submitted answers from the confirmation, even after a download fails", async () => {
+    const fetchApi = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ ok: true, data: { message: "Enquiry received." } }))
+      .mockRejectedValueOnce(new Error("Connection lost"))
+      .mockResolvedValueOnce(
+        new Response("%PDF-", { headers: { "Content-Type": "application/pdf" } }),
+      );
+    vi.stubGlobal("fetch", fetchApi);
+    const download = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    try {
+      fillEnquiry();
+      fireEvent.click(screen.getByRole("button", { name: "Send enquiry" }));
+      expect(await screen.findByRole("status")).toHaveTextContent("Enquiry received!");
+
+      const button = screen.getByRole("button", { name: "Download PDF" });
+      fireEvent.click(button);
+      expect(await screen.findByRole("alert")).toHaveTextContent("We couldn’t download your PDF.");
+      expect(screen.getByRole("status")).toHaveTextContent("Enquiry received!");
+
+      fireEvent.click(button);
+      await waitFor(() => expect(download).toHaveBeenCalledOnce());
+      const [submission, firstDownload, retry] = fetchApi.mock.calls;
+      expect(submission?.[0]).toBe("/api/v1/device-swap-enquiries");
+      expect(firstDownload).toEqual([
+        "/api/v1/device-swap-enquiries/pdf",
+        expect.objectContaining({ body: submission?.[1].body }),
+      ]);
+      expect(retry).toEqual(firstDownload);
+      expect(fetchApi).toHaveBeenCalledTimes(3);
+    } finally {
+      download.mockRestore();
+    }
+  });
 });
 
 function fillEnquiry() {

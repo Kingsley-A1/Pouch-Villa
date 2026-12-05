@@ -24,7 +24,9 @@ describe("device swap PDF", () => {
 
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
     const text = pdfText(bytes);
-    expect(text).toContain("DRAFT COPY");
+    expect(text).toContain("CUSTOMER COPY");
+    expect(text).not.toContain("DRAFT COPY");
+    expect(text).not.toContain("Send the enquiry");
     expect(text).toContain(answers.name);
     expect(text).toContain(answers.phone);
     expect(text).toContain("Smartphone — iPhone 13");
