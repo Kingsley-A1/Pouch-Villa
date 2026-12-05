@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { z } from "zod";
-import { CONTACT_STATUSES, listContactRequests } from "@pv/backend/services/contact";
+import { CONTACT_STATUSES } from "@pv/backend/domain/contact-status";
+import { listContactRequests } from "@pv/backend/services/contact";
+import { absoluteUrl } from "@/lib/seo";
+import { DEVICE_SWAP_PATH } from "@/lib/store-nav";
 import { formatPhoneLocal } from "@pv/backend/domain/phone";
 import { requirePermission } from "@/server/session";
 import { ShareDeviceSwap } from "@/components/share-device-swap";
@@ -43,7 +46,7 @@ export default async function ContactAdminPage({ searchParams }: Params) {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <h1 className="text-2xl font-bold">Contact requests</h1>
-        <ShareDeviceSwap />
+        <ShareDeviceSwap url={absoluteUrl(DEVICE_SWAP_PATH)} />
       </div>
 
       <nav

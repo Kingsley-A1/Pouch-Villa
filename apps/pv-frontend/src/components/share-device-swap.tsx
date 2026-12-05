@@ -2,14 +2,12 @@
 
 import { useState } from "react";
 import { ShareNetwork } from "@phosphor-icons/react";
-import { DEVICE_SWAP_PATH } from "@/lib/store-nav";
 
-export function ShareDeviceSwap() {
+export function ShareDeviceSwap({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
   const [manualUrl, setManualUrl] = useState<string | null>(null);
 
   async function share() {
-    const url = new URL(DEVICE_SWAP_PATH, window.location.origin).href;
     setCopied(false);
     setManualUrl(null);
 

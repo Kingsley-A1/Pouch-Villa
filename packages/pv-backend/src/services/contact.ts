@@ -6,6 +6,7 @@ import {
   type DeviceSwapEnquiry,
 } from "../domain/device-swap";
 import { withTransaction } from "../db/transaction";
+import { NEXT_CONTACT_STATUS, type ContactStatus } from "../domain/contact-status";
 import { assertPhone, normalisePhone } from "../domain/phone";
 import { normaliseOrderReference } from "../domain/reference";
 import { recordAudit } from "./audit";
@@ -23,9 +24,6 @@ import { assertWithinRateLimit, recordRateLimitHits, type RateLimitBucket } from
  * as well as here: an enquiry nobody can reply to is not an enquiry.
  */
 
-export const CONTACT_STATUSES = ["new", "in_progress", "closed"] as const;
-export type ContactStatus = (typeof CONTACT_STATUSES)[number];
-
 export class UnreachableEnquiryError extends Error {
   constructor() {
     super("Leave an email address or a WhatsApp number so we can reply.");
@@ -37,6 +35,13 @@ export class EnquiryNotFoundError extends Error {
   constructor() {
     super("That enquiry was not found.");
     this.name = "EnquiryNotFoundError";
+  }
+}
+
+export class EnquiryStatusConflictError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "EnquiryStatusConflictError";
   }
 }
 
@@ -301,13 +306,28 @@ export async function countNewEnquiries(): Promise<number> {
 
 export async function setContactStatus(
   id: string,
+  expectedStatus: ContactStatus,
   status: ContactStatus,
   actor: { staffId: string },
   note?: string | null,
 ): Promise<void> {
+  if (NEXT_CONTACT_STATUS[expectedStatus] !== status) {
+    throw new EnquiryStatusConflictError("That status change is not available.");
+  }
+
   await withTransaction(async (tx) => {
-    const before = await tx.query("SELECT status FROM contact_request WHERE id = $1", [id]);
-    if (before.rows.length === 0) throw new EnquiryNotFoundError();
+    const {
+      rows: [before],
+    } = await tx.query<{ status: ContactStatus; staff_note: string | null }>(
+      "SELECT status, staff_note FROM contact_request WHERE id = $1 AND deleted_at IS NULL",
+      [id],
+    );
+    if (!before) throw new EnquiryNotFoundError();
+    if (before.status !== expectedStatus) {
+      throw new EnquiryStatusConflictError(
+        "This enquiry has changed. Refresh the inbox and try again.",
+      );
+    }
 
     await tx.query(
       `UPDATE contact_request
@@ -324,8 +344,8 @@ export async function setContactStatus(
       action: "contact.status_changed",
       entityType: "contact_request",
       entityId: id,
-      before: before.rows[0],
-      after: { status, note: note ?? null },
+      before: { status: before.status, note: before.staff_note },
+      after: { status, note: note ?? before.staff_note },
     });
     await syncAdminSearchDocument(tx, "enquiry", id);
   });
@@ -337,10 +357,14 @@ export async function softDeleteContactRequest(
   actor: { staffId: string },
 ): Promise<void> {
   await withTransaction(async (tx) => {
-    await tx.query(
-      "UPDATE contact_request SET deleted_at = now(), deleted_by = $2, deleted_reason = $3 WHERE id = $1",
+    const { rows } = await tx.query(
+      `UPDATE contact_request
+       SET deleted_at = now(), deleted_by = $2, deleted_reason = $3
+       WHERE id = $1 AND deleted_at IS NULL
+       RETURNING id`,
       [id, actor.staffId, reason],
     );
+    if (rows.length === 0) return;
     await recordAudit(tx, {
       actorType: "staff",
       actorId: actor.staffId,

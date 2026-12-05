@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { absoluteUrl } from "@/lib/seo";
 import { DEVICE_SWAP_PATH } from "@/lib/store-nav";
 import { ShareDeviceSwap } from "@/components/share-device-swap";
 import { DeviceSwapForm } from "./device-swap-form";
@@ -21,7 +22,7 @@ export default function DeviceSwapPage() {
                 Tell us about the device you want to swap.
               </p>
             </div>
-            <ShareDeviceSwap />
+            <ShareDeviceSwap url={absoluteUrl(DEVICE_SWAP_PATH)} />
           </div>
           <DeviceSwapForm />
         </div>

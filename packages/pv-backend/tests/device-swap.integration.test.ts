@@ -85,7 +85,7 @@ describeDb("device swap enquiries", () => {
     expect(swap?.message).toBe("Test notes");
     if (!swap) throw new Error("Swap enquiry was not found");
 
-    await setContactStatus(swap.id, "in_progress", { staffId }, "Follow-up started");
+    await setContactStatus(swap.id, "new", "in_progress", { staffId }, "Follow-up started");
     const inProgress = await listContactRequests({ status: "in_progress", swapsOnly: true });
     expect(inProgress.find(({ id }) => id === swap.id)?.staffNote).toBe("Follow-up started");
   });
