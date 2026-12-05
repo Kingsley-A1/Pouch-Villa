@@ -11,12 +11,13 @@
  * closing rule forbids a recipient, a token or a proof URL reaching a log, and a
  * driver or fetch error frequently carries all three in its message.
  *
- * Deliberately not awaited by the caller. It is called after the transaction has
+ * Called after the transaction has
  * committed and after authority has been checked — never as a way of doing work
- * the caller should have waited for.
+ * the caller should have waited for. Next.js after() can keep the send alive
+ * without holding the response open.
  */
-export function dispatchEmail(what: string, send: Promise<void>): void {
-  void send.catch((error: unknown) => {
+export function dispatchEmail(what: string, send: Promise<void>): Promise<void> {
+  return send.catch((error: unknown) => {
     console.error(`${what} email failed`, {
       name: error instanceof Error ? error.name : typeof error,
     });

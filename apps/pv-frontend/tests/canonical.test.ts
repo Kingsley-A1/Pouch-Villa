@@ -34,6 +34,7 @@ describe("canonical addresses", () => {
     ["@/app/(store)/about/page", "/about"],
     ["@/app/(store)/categories/page", "/categories"],
     ["@/app/(store)/contact/page", "/contact"],
+    ["@/app/(store)/device-swap/page", "/device-swap"],
     ["@/app/(store)/returns/page", "/returns"],
     ["@/app/(store)/privacy/page", "/privacy"],
     ["@/app/(store)/terms/page", "/terms"],

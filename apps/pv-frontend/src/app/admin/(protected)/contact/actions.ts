@@ -14,6 +14,7 @@ export async function setEnquiryStatusAction(
 
   const parsed = contactStatusSchema.safeParse({
     id: formData.get("id"),
+    expectedStatus: formData.get("expectedStatus"),
     status: formData.get("status"),
     note: formData.get("note") || null,
   });
@@ -22,6 +23,7 @@ export async function setEnquiryStatusAction(
   try {
     await setContactStatus(
       parsed.data.id,
+      parsed.data.expectedStatus,
       parsed.data.status,
       { staffId: principal.staffId },
       parsed.data.note,

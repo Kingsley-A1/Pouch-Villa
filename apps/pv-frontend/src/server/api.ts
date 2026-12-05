@@ -113,6 +113,7 @@ const CODE_BY_ERROR_NAME: Readonly<Record<string, ApiErrorCode>> = {
   // State
   EmailAlreadyRegisteredError: "conflict",
   IdempotencyConflictError: "conflict",
+  DeviceSwapConflictError: "conflict",
   IllegalTransitionError: "conflict",
   InsufficientStockError: "conflict",
   CartEmptyError: "conflict",

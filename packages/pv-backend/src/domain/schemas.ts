@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { CONTACT_STATUSES } from "./contact-status";
 import { MINIMUM_PASSWORD_LENGTH } from "../auth/password";
 import { STAFF_ROLES } from "../auth/role-codes";
 import { normalisePhone } from "./phone";
@@ -561,6 +562,7 @@ export const orderStatusChangeSchema = z.object({
 
 export const contactStatusSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum(["new", "in_progress", "closed"]),
+  expectedStatus: z.enum(CONTACT_STATUSES),
+  status: z.enum(CONTACT_STATUSES),
   note: z.string().trim().max(1000).nullable().default(null),
 });
