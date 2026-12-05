@@ -1,4 +1,7 @@
+import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { DEVICE_SWAP_CHECKS, deviceSwapEnquirySchema } from "../src/domain/device-swap";
+import { assertPhone } from "../src/domain/phone";
 
 const { query, recordAudit } = vi.hoisted(() => ({ query: vi.fn(), recordAudit: vi.fn() }));
 vi.mock("../src/db/transaction", () => ({
@@ -7,9 +10,74 @@ vi.mock("../src/db/transaction", () => ({
 vi.mock("../src/services/audit", () => ({ recordAudit }));
 vi.mock("../src/services/admin-search-index", () => ({ syncAdminSearchDocument: vi.fn() }));
 
-import { setContactStatus, softDeleteContactRequest } from "../src/services/contact";
+import {
+  setContactStatus,
+  softDeleteContactRequest,
+  submitDeviceSwapEnquiry,
+} from "../src/services/contact";
 
 const actor = { staffId: "test-staff" };
+
+describe("device swap enquiry retries", () => {
+  beforeEach(() => vi.resetAllMocks());
+
+  it("replays a pre-update submission when the new field is blank", async () => {
+    const input = deviceSwapEnquirySchema.parse({
+      name: "Test Customer",
+      phone: "08012345678",
+      deviceType: "laptop",
+      model: "Test laptop",
+      desiredDevice: " ",
+      checks: Object.fromEntries(DEVICE_SWAP_CHECKS.map(({ id }) => [id, "unsure"])),
+    });
+    const legacyHash = createHash("sha256")
+      .update(
+        JSON.stringify([
+          input.name,
+          assertPhone(input.phone),
+          input.deviceType,
+          input.model,
+          DEVICE_SWAP_CHECKS.map(({ id }) => input.checks[id]),
+          null,
+          "",
+        ]),
+      )
+      .digest("hex");
+    query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({
+      rows: [{ request_hash: legacyHash }],
+    });
+
+    await expect(submitDeviceSwapEnquiry(input, "test-key", {})).resolves.toEqual({
+      replayed: true,
+    });
+    expect(query).toHaveBeenCalledTimes(2);
+  });
+
+  it("writes the requested device alongside the current one", async () => {
+    const input = deviceSwapEnquirySchema.parse({
+      name: "Test Customer",
+      phone: "08012345678",
+      deviceType: "laptop",
+      model: "Test laptop",
+      desiredDevice: " Test tablet ",
+      checks: Object.fromEntries(DEVICE_SWAP_CHECKS.map(({ id }) => [id, "unsure"])),
+    });
+    query
+      .mockResolvedValueOnce({ rows: [{ key: "test-key" }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ id: "new-enquiry" }] })
+      .mockResolvedValue({ rows: [] });
+
+    await expect(submitDeviceSwapEnquiry(input, "test-key", {})).resolves.toEqual({
+      replayed: false,
+    });
+    expect(query.mock.calls[2]?.[0]).toContain("INSERT INTO contact_request");
+    expect(query.mock.calls[2]?.[1]?.[7]).toMatchObject({
+      model: "Test laptop",
+      desiredDevice: "Test tablet",
+    });
+  });
+});
 
 describe("device swap inbox status updates", () => {
   beforeEach(() => vi.resetAllMocks());

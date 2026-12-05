@@ -8,9 +8,18 @@ import {
 export function DeviceSwapSummary({ device }: { device: DeviceSwapDetails }) {
   return (
     <div className="mt-3 border-t border-(--pv-line) pt-3">
-      <p className="font-semibold break-words">
-        {DEVICE_SWAP_TYPES.find(({ id }) => id === device.deviceType)?.label} · {device.model}
-      </p>
+      <dl className="grid gap-2 text-sm">
+        <div>
+          <dt className="text-(--pv-muted)">Current device</dt>
+          <dd className="font-semibold break-words">
+            {DEVICE_SWAP_TYPES.find(({ id }) => id === device.deviceType)?.label} · {device.model}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-(--pv-muted)">Device requested</dt>
+          <dd className="font-semibold break-words">{device.desiredDevice ?? "Not specified"}</dd>
+        </div>
+      </dl>
       <details className="mt-2">
         <summary className="min-h-11 cursor-pointer py-3 font-semibold">Device condition</summary>
         <dl className="divide-y divide-(--pv-line) border-y border-(--pv-line) text-sm">

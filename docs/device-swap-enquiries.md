@@ -2,9 +2,10 @@
 
 Customers open **Device Swap** from the storefront sidebar or mobile menu, or
 follow a shared link to `/device-swap`. The form accepts guest submissions. It
-captures the device type, model, name, phone/WhatsApp, 15 condition answers,
-battery health when known, and optional notes. The share control sends only
-the public page URL.
+captures the current device type and model, name, phone/WhatsApp, 15 condition
+answers, battery health when known, and optional notes. Customers can also
+enter the device they want to swap to. Staff see both devices in the inbox and
+both PDF copies include them. The share control sends only the public page URL.
 
 Customers can select **Download PDF** for a copy of their completed form.
 The copy is marked as a draft. **Send enquiry** submits the request and shows

@@ -117,7 +117,7 @@ export async function renderDeviceSwapPdf(document: DeviceSwapDocument): Promise
   left(`Phone / WhatsApp  ${documentText(document.phone)}`, MARGIN, y + 1, 10);
 
   y -= 30;
-  left("DEVICE DETAILS", MARGIN, y, 9, true);
+  left("CURRENT DEVICE", MARGIN, y, 9, true);
   y -= 18;
   const type = DEVICE_SWAP_TYPES.find(({ id }) => id === document.deviceType)?.label ?? "";
   for (const line of wrapLines(`${type} — ${document.model}`, regular, 11, WIDTH)) {
@@ -131,10 +131,20 @@ export async function renderDeviceSwapPdf(document: DeviceSwapDocument): Promise
     10,
   );
 
-  y -= 15;
-  const rowHeight = 21;
+  y -= 16;
+  for (const line of wrapLines(
+    `Device requested — ${document.desiredDevice ?? "Not specified"}`,
+    regular,
+    10,
+    WIDTH,
+  )) {
+    left(line, MARGIN, y, 10);
+    y -= 14;
+  }
+
+  const rowHeight = Math.min(21, (y - CONTENT_BOTTOM) / (DEVICE_SWAP_CHECKS.length + 1));
   page.drawRectangle({ x: MARGIN, y: y - rowHeight, width: WIDTH, height: rowHeight, color: BAND });
-  left("CONDITION CHECK", MARGIN + 10, y - 14, 8.5, true);
+  left("CURRENT DEVICE CONDITION", MARGIN + 10, y - 14, 8.5, true);
   drawRight(page, "RESULT", {
     right: RIGHT_EDGE - 10,
     y: y - 14,

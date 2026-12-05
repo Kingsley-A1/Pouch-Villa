@@ -36,7 +36,13 @@ export const DEVICE_SWAP_ANSWERS = [
 
 const deviceSwapDetailsSchema = z.strictObject({
   deviceType: z.enum(DEVICE_SWAP_TYPES.map(({ id }) => id)),
-  model: z.string().trim().min(1, "Enter your device model.").max(120),
+  model: z.string().trim().min(1, "Enter your current device.").max(120),
+  desiredDevice: z
+    .string()
+    .trim()
+    .max(120)
+    .transform((value) => value || undefined)
+    .optional(),
   checks: z.record(
     z.enum(DEVICE_SWAP_CHECKS.map(({ id }) => id)),
     z.enum(
